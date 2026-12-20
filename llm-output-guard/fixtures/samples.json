@@ -1,0 +1,54 @@
+{
+  "dataset": "support_ticket_llm_audit_v1",
+  "description": "Jeu d'essai hors ligne de 8 réponses JSON fictives couvrant cas valides, erreurs de schéma, bornes, troncature et contradictions métier.",
+  "samples": [
+    {
+      "id": "valid_standard",
+      "description": "Réponse nominale conforme au schéma et aux règles métier",
+      "expected_status": "valid",
+      "raw_output": "{\"ticket_id\": \"TKT-1001\", \"category\": \"technique\", \"priority\": \"haute\", \"confidence\": 0.91, \"estimated_minutes\": 45, \"needs_escalation\": true, \"assigned_team\": \"support_l2\", \"summary\": \"Timeout récurrent sur le webhook de synchronisation après mise à jour.\", \"sla_breached\": false, \"tags\": [\"webhook\", \"timeout\"]}"
+    },
+    {
+      "id": "valid_with_warnings",
+      "description": "Réponse valide mais confiance faible sans escalade et tag dupliqué",
+      "expected_status": "valid",
+      "raw_output": "{\"ticket_id\": \"TKT-1002\", \"category\": \"acces\", \"priority\": \"moyenne\", \"confidence\": 0.48, \"estimated_minutes\": 30, \"needs_escalation\": false, \"assigned_team\": \"support_l1\", \"summary\": \"Demande de réinitialisation de session SSO après changement de poste.\", \"sla_breached\": false, \"tags\": [\"sso\", \"SSO\"]}"
+    },
+    {
+      "id": "missing_required_field",
+      "description": "Champs requis summary et tags absents de la réponse LLM",
+      "expected_status": "invalid",
+      "raw_output": "{\"ticket_id\": \"TKT-1003\", \"category\": \"facturation\", \"priority\": \"moyenne\", \"confidence\": 0.87, \"estimated_minutes\": 25, \"needs_escalation\": false, \"assigned_team\": \"finance\", \"sla_breached\": false}"
+    },
+    {
+      "id": "wrong_type",
+      "description": "Types incorrects : chaîne pour confidence/needs_escalation et booléen pour estimated_minutes",
+      "expected_status": "invalid",
+      "raw_output": "{\"ticket_id\": \"TKT-1004\", \"category\": \"technique\", \"priority\": \"basse\", \"confidence\": \"0.92\", \"estimated_minutes\": true, \"needs_escalation\": \"oui\", \"assigned_team\": \"support_l1\", \"summary\": \"Erreur d'affichage mineure sur le tableau d'export hebdomadaire.\", \"sla_breached\": false, \"tags\": [\"export\"]}"
+    },
+    {
+      "id": "out_of_bounds",
+      "description": "Valeurs hors bornes : confidence > 1.0, estimated_minutes < 1 et summary trop court",
+      "expected_status": "invalid",
+      "raw_output": "{\"ticket_id\": \"TKT-1005\", \"category\": \"technique\", \"priority\": \"haute\", \"confidence\": 1.45, \"estimated_minutes\": 0, \"needs_escalation\": true, \"assigned_team\": \"support_l2\", \"summary\": \"Bug.\", \"sla_breached\": false, \"tags\": [\"api\"]}"
+    },
+    {
+      "id": "truncated_json",
+      "description": "Sortie JSON coupée en milieu de génération avant fermeture de l'objet",
+      "expected_status": "invalid",
+      "raw_output": "{\"ticket_id\": \"TKT-1006\", \"category\": \"technique\", \"priority\": \"haute\", \"confid"
+    },
+    {
+      "id": "logic_contradiction",
+      "description": "Schéma valide mais contradiction métier : priorité critique sans escalade et ETA trop long",
+      "expected_status": "invalid",
+      "raw_output": "{\"ticket_id\": \"TKT-1007\", \"category\": \"acces\", \"priority\": \"critique\", \"confidence\": 0.94, \"estimated_minutes\": 480, \"needs_escalation\": false, \"assigned_team\": \"support_l1\", \"summary\": \"Indisponibilité totale du service d'authentification pour tous les comptes.\", \"sla_breached\": true, \"tags\": [\"panne\", \"auth\"]}"
+    },
+    {
+      "id": "logic_contradiction_sla_routing",
+      "description": "Schéma valide mais SLA dépassé en priorité basse, escalade L1 et routage incohérent",
+      "expected_status": "invalid",
+      "raw_output": "{\"ticket_id\": \"TKT-1008\", \"category\": \"facturation\", \"priority\": \"basse\", \"confidence\": 0.89, \"estimated_minutes\": 60, \"needs_escalation\": true, \"assigned_team\": \"support_l1\", \"summary\": \"Écart de TVA détecté sur une facture mensuelle déjà échue.\", \"sla_breached\": true, \"tags\": [\"facture\", \"tva\"]}"
+    }
+  ]
+}

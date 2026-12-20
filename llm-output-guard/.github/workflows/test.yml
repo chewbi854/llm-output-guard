@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  test-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Python 3.11+
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installer pytest
+        run: python -m pip install --upgrade pytest
+
+      - name: Lancer la suite de tests
+        run: pytest -v
+
+      - name: Générer le rapport d'audit sur les fixtures
+        run: python -m guard.cli --input fixtures/samples.json --output report.md
+
+      - name: Générer la référence baseline
+        run: python -m guard.cli --input fixtures/samples.json --output report-baseline.md --mode baseline
+
+      - name: Archiver les rapports Markdown
+        uses: actions/upload-artifact@v4
+        with:
+          name: llm-output-guard-reports
+          path: |
+            report.md
+            report-baseline.md
